@@ -1,0 +1,28 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# Node / React
+node_modules/
+dist/
+
+# Datasets (these belong in storage, not in git)
+/data/
+*.bag
+*.db3
+*.mcap
+
+# Editor and OS
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
