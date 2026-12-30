@@ -4,11 +4,9 @@ A tool for browsing and playing large ROSbag recordings stored in your own S3 bu
 
 This repository contains the application code. The AWS infrastructure is defined in [data-store-infrastructure](https://github.com/ElAlamiY/data-store-infrastructure).
 
-**Status:** early development. The backend runs locally and has a health check endpoint; listing recordings is next. S3 access, the player and team mode are planned.
-
 ## Design
 
-See [docs/architecture.md](docs/architecture.md) for the components, data model, access control, endpoints, message flows and planned phases.
+See [docs/architecture.md](docs/architecture.md) for the components, data model, access control, endpoints and message flows.
 
 ## Run the backend locally
 
@@ -21,5 +19,7 @@ source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --reload-dir app
 ```
+
+Put `.mcap` files, or ROS 2 bag folders containing them, in `data/` at the top of this repository. To use another folder, set `RECORDINGS_DIR` before starting the server.
 
 Then open http://localhost:8000/docs to see and try the API.

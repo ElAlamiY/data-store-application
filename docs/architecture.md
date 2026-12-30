@@ -7,7 +7,7 @@ It runs in one of two modes, using the same code:
 - **Local mode** (default): one person runs it on their own computer. There is no login.
 - **Team mode** (optional): one team shares an installation. Members log in and see the recordings of their projects.
 
-This page shows the planned design. The **Status** columns say what is already built and in which phase the rest is planned.
+This page describes the design: the components, the data they use, and how they talk to each other.
 
 ## 1. Components and technologies
 
@@ -36,14 +36,14 @@ flowchart TB
 
 Dashed parts exist only in team mode.
 
-| Component | Technology | Responsibility | Status |
-|---|---|---|---|
-| Backend API | Python, FastAPI | Finds recordings, reads their metadata, checks access and creates temporary URLs | Started |
-| Web app | React | Lets users browse recordings and open them | Phase 1 |
-| Recordings | Amazon S3 | Stores the ROSbag files in a private bucket | Phase 2 |
-| Metadata | SQLite (local), PostgreSQL (team) | Remembers what is known about each recording, not the files | Phase 2 (SQLite) |
-| Player | Lichtblick | Plays a recording by reading it directly from S3 | Phase 3 |
-| Login service | Keycloak | Logs users in and says which groups they belong to | Phase 4 |
+| Component | Technology | Responsibility |
+|---|---|---|
+| Backend API | Python, FastAPI | Finds recordings, reads their metadata, checks access and creates temporary URLs |
+| Web app | React | Lets users browse recordings and open them |
+| Recordings | Amazon S3 | Stores the ROSbag files in a private bucket |
+| Metadata | SQLite (local), PostgreSQL (team) | Remembers what is known about each recording, not the files |
+| Player | Lichtblick | Plays a recording by reading it directly from S3 |
+| Login service | Keycloak | Logs users in and says which groups they belong to |
 
 ## 2. Data model
 
@@ -82,7 +82,7 @@ A recording is one ROSbag, which can consist of several files. Every recording h
 
 ## 3. Access control
 
-There is one rule: **a user can see a recording if they are a member of its project.** The owner is stored so that management actions, such as deleting, can be limited to them later.
+There is one rule: **a user can see a recording if they are a member of its project.** The owner is stored so that management actions can be limited to them.
 
 The backend always applies this rule. Only the way it finds out who the user is depends on the `AUTH_MODE` setting:
 
@@ -99,13 +99,13 @@ Local mode has no login, so it must only listen on `127.0.0.1`.
 
 ## 4. Endpoints
 
-| Method and path | Purpose | Returns | Status |
-|---|---|---|---|
-| `GET /health` | Check that the API is running | `{"status": "ok"}` | Built |
-| `GET /recordings` | List the recordings the user can see | List of recordings | Phase 1 |
-| `GET /recordings/{id}` | Show one recording | Recording with its topics and files | Phase 1 |
-| `POST /recordings/scan` | Look for new recordings in the bucket | Number of recordings added | Phase 2 |
-| `GET /recordings/{id}/files/{file_id}/url` | Get access to a file, to play or download it | Temporary URL | Phase 2 |
+| Method and path | Purpose | Returns |
+|---|---|---|
+| `GET /health` | Check that the API is running | `{"status": "ok"}` |
+| `GET /recordings` | List the recordings the user can see | List of recordings |
+| `GET /recordings/{id}` | Show one recording | Recording with its topics and files |
+| `POST /recordings/scan` | Look for new recordings in the bucket | Number of recordings added |
+| `GET /recordings/{id}/files/{file_id}/url` | Get access to a file, to play or download it | Temporary URL |
 
 In team mode, every endpoint except `/health` needs an access token.
 
@@ -193,18 +193,3 @@ sequenceDiagram
 ```
 
 The recording goes directly from S3 to the player, so the backend never handles the large files. The AWS secret key stays in the backend, but anyone who has the temporary URL can use it until it expires. The URL must last longer than a typical playback.
-
-## 6. Phases
-
-1. **Local app:** list recordings from a local folder and show them in a basic web app.
-2. **S3:** scan a bucket, store metadata in SQLite and create temporary URLs. Terraform defines the bucket and its permissions, in the `data-store-infrastructure` repository.
-3. **Player:** open recordings in Lichtblick.
-4. **Team mode:** add Keycloak, PostgreSQL and project membership.
-5. **Hosting and automation:** run team mode on AWS (ECS Fargate), and add automated tests, GitHub Actions and a Python client.
-
-## 7. Open decisions
-
-- Whether Lichtblick can open temporary S3 URLs reliably, including recordings with several files. To be tested before Phase 3.
-- How recordings are assigned to projects in team mode, for example by their folder in the bucket.
-- How to handle ROS 2 `.db3` recordings, which should be converted to MCAP to play well from S3.
-- Where Keycloak, PostgreSQL and the web app run on AWS.
