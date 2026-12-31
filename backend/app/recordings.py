@@ -18,6 +18,14 @@ def find_recordings() -> list[Recording]:
     return [recording for recording in recordings if recording is not None]
 
 
+def find_recording(recording_id: str) -> Recording | None:
+    """Return one recording, or None if it is missing or damaged."""
+    for path, files in find_bags():
+        if path.name == recording_id:
+            return load_recording(path, files)
+    return None
+
+
 def find_bags() -> list[tuple[Path, list[Path]]]:
     """Return the path and .mcap files of every bag in the recordings folder.
 
