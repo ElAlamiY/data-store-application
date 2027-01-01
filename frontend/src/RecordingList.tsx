@@ -1,3 +1,4 @@
+import { Link } from 'react-router'
 import { useApi, type Recording } from './api.ts'
 import { formatDuration, formatSize, totalSize } from './format.ts'
 
@@ -26,7 +27,9 @@ export default function RecordingList() {
             <tbody>
               {recordings.data.map((recording) => (
                 <tr key={recording.id}>
-                  <td>{recording.name}</td>
+                  <td>
+                    <Link to={`/recordings/${encodeURIComponent(recording.id)}`}>{recording.name}</Link>
+                  </td>
                   <td className="number">{formatDuration(recording.duration_seconds)}</td>
                   <td className="number">{formatSize(totalSize(recording.files))}</td>
                   <td className="number">{recording.topics.length}</td>

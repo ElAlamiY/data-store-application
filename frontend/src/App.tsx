@@ -1,4 +1,5 @@
 import { Link, Route, Routes } from 'react-router'
+import RecordingDetail from './RecordingDetail.tsx'
 import RecordingList from './RecordingList.tsx'
 
 export default function App() {
@@ -10,6 +11,7 @@ export default function App() {
       <main>
         <Routes>
           <Route path="/" element={<RecordingList />} />
+          <Route path="/recordings/:id" element={<RecordingDetail />} />
           <Route path="*" element={<p>This page does not exist.</p>} />
         </Routes>
       </main>
