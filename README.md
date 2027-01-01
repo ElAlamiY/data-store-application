@@ -8,9 +8,13 @@ This repository contains the application code. The AWS infrastructure is defined
 
 See [docs/architecture.md](docs/architecture.md) for the components, data model, access control, endpoints and message flows.
 
-## Run the backend locally
+## Run it locally
 
-You need Python 3.12. On macOS or Linux:
+You need Python 3.12 and Node.js 22.12 or newer. The commands are for macOS or Linux.
+
+**1. Add recordings.** Put `.mcap` files, or ROS 2 bag folders containing them, in `data/` at the top of this repository. To use another folder, set `RECORDINGS_DIR` before starting the backend.
+
+**2. Start the backend:**
 
 ```bash
 cd backend
@@ -20,6 +24,12 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload --reload-dir app
 ```
 
-Put `.mcap` files, or ROS 2 bag folders containing them, in `data/` at the top of this repository. To use another folder, set `RECORDINGS_DIR` before starting the server.
+**3. Start the web app** in a second terminal:
 
-Then open http://localhost:8000/docs to see and try the API.
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Then open http://localhost:5173. The API documentation is at http://localhost:8000/docs.
